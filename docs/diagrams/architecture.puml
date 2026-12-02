@@ -1,0 +1,43 @@
+@startuml
+title MaintSI — Implemented architecture
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam nodesep 35
+skinparam ranksep 55
+package "MaintSI" {
+ rectangle "Interfaces\nStudent · GM · Review · Evaluation" as UI
+ rectangle "API routes\nSession · Role · Validation" as API
+ rectangle "AI orchestrator\nlib/ai/worker.ts\nClaim · Evidence · Finalize" as Worker
+ rectangle "AI adapter\nlib/ai/assessment.ts\nSchema · Timeout" as Adapter
+ rectangle "Emergency worker\nClaim · Draft · Approval check" as Emergency
+ rectangle "Email adapter\nlib/emergency/email.ts" as Email
+ rectangle "Human business actions\nReview · Visits · Repairs" as Business
+ rectangle "Evaluation\nCLI · Grading · Reports" as Eval
+}
+cloud "AI model" as Model
+cloud "Responses API\noptional alternative" as Alternative
+database "Supabase PostgreSQL\nRLS · Jobs · Assessments\nAudit · Alerts · Approvals" as DB
+cloud "Supabase Auth" as Auth
+folder "Private Storage" as Photos
+actor "Hosting scheduler" as Cron
+cloud "Resend" as Resend
+UI -down-> API : Forms and scoped reads
+API --> Auth : Verify identity
+API -down-> Business : Authorized human action
+Business --> DB : Commit state and audit
+API -down-> Worker : Invoke assessment route
+Cron --> API : Authenticated worker GET
+Worker -down-> Adapter : Image, text and rules
+Worker --> Photos : Read private image
+Worker --> DB : Claim and finalize
+Adapter -down-> Model : AI inference
+Adapter --> Alternative : Alternate inference
+API --> Emergency : Invoke emergency route
+Emergency -down-> Email : Approved message
+Email -down-> Resend : Idempotent email
+Emergency --> DB : Lease, draft and outcome
+API --> DB : Record GM send approval
+UI --> Eval : Select run or grade
+Eval --> DB : Read results; save grade
+@enduml

@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { StudentHeading } from "@/components/student-shell";
+import { requireStudent } from "@/lib/student";
+import styles from "@/components/student-shell.module.css";
+export default async function AccountPage() {
+  const { user } = await requireStudent();
+  return <><StudentHeading title="Your place in MaintSI." description="Your student account connects you to your own requests, visits and updates." /><div className={styles.columns}><section className={styles.panel}><h2 className={styles.sectionTitle}>Account details</h2><dl className={styles.details}><div><dt>Email address</dt><dd>{user.email || "Unavailable"}</dd></div><div><dt>Account type</dt><dd>Student</dd></div><div><dt>Workspace</dt><dd>Al Akhawayn University · Residence maintenance pilot</dd></div></dl><p className={styles.muted}>To correct your account details or request access support, contact your pilot administrator.</p><form action="/api/auth" method="post" className="mt-5"><input type="hidden" name="action" value="logout" /><button type="submit" className={styles.secondary}>Sign out of MaintSI</button></form></section><section className={styles.help}><h2>Your workspace, connected.</h2><ul className={styles.accountLinks}><li><Link href="/student/report">Report a problem →</Link><p>Share a photo, location and your availability.</p></li><li><Link href="/student/requests">My requests →</Link><p>Find your priority, status and complete request history.</p></li><li><Link href="/student/visits">Visits →</Link><p>Review proposed times and coordinate with maintenance.</p></li><li><Link href="/student/updates">Updates →</Link><p>Reply to clarification and follow repairs.</p></li></ul></section></div></>;
+}

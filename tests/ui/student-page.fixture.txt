@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import { StudentShell, StudentHeading, StudentEmpty } from "@/components/student-shell";
+import { StudentOverview } from "@/components/student-overview";
+import { StudentRequestList } from "@/components/student-request-list";
+import { StudentVisitsList } from "@/components/student-visits-list";
+import { StudentUpdatesList } from "@/components/student-updates-list";
+import { StudentRequestHeader } from "@/components/student-request-header";
+import { RequestForm } from "@/components/request-form";
+import { RequestVisits } from "@/components/request-visits";
+import { RequestWork } from "@/components/request-work";
+import { RequestReview } from "@/components/request-review";
+import type { sessionClient } from "@/lib/supabase";
+import type { StudentRequest, StudentUpdate, StudentVisit } from "@/lib/student";
+import type { StudentSection } from "@/lib/student-links";
+import styles from "@/components/student-shell.module.css";
+export const dynamic="force-dynamic";
+const id="00000000-0000-4000-8000-000000000001";
+const created=new Date().toISOString(),later=new Date(Date.now()+86400000).toISOString(),end=new Date(Date.now()+90000000).toISOString();
+const request:StudentRequest={id,description:"Bathroom sink is leaking beneath the basin",building_name:"Residence A",room:"214",availability:"Monday after 16:00",submitted_at:created,status:"Awaiting Student Information",possible_danger:false,assessment_state:"assessed",priority:"High"};
+const requests:StudentRequest[]=[request,{...request,id:"00000000-0000-4000-8000-000000000002",description:"Wardrobe door hinge needs attention",status:"Scheduled",priority:"Normal"},{...request,id:"00000000-0000-4000-8000-000000000003",description:"Desk light repaired",status:"Resolved",priority:"Normal"}];
+const visits:(StudentVisit & {created_at:string})[]=[{id:"00000000-0000-4000-8000-000000000011",request_id:id,created_at:created,starts_at:later,ends_at:end,state:"Pending Confirmation",message:"Please confirm if this window works for you.",maintenance_requests:{description:request.description,building_name:"Residence A",room:"214"}}];
+const updates:StudentUpdate[]=[{id:"update1",request_id:id,message:"Maintenance needs a clearer photo of the pipe connection.",created_at:created,read_at:null,category:"review"},{id:"update2",request_id:id,message:"A maintenance visit has been proposed. Please confirm your availability.",created_at:created,read_at:null,category:"visit"},{id:"update3",request_id:requests[2].id,message:"Your desk light repair is complete. Review the resolution.",created_at:created,read_at:created,category:"work"}];
+function client(screen:string){const tables:Record<string,unknown[]>={maintenance_visits:visits,visit_events:[],visit_notifications:[],review_events:[{id:"question1",kind:"question",body:"Could you clarify which pipe is leaking?",created_at:created,actor_id:"fixture"}],student_review_notifications:[],maintenance_work_events:screen==="progress"?[{id:"00000000-0000-4000-8000-000000000021",kind:"resolve",body:"Replaced the leaking connector and checked for drips.",evidence:"Connector dry after testing.",created_at:created,actor_role:"gm"}]:[]};return {from(table:string){const rows=tables[table]||[];const result={data:rows,error:null,count:rows.length};const builder={select(){return builder},eq(){return builder},order(){return builder},is(){return builder},not(){return builder},maybeSingle(){return Promise.resolve({data:table==="maintenance_visits"?visits[0]:null,error:null})},then(resolve:(value:unknown)=>unknown){return Promise.resolve(result).then(resolve)}};return builder},rpc(){return {maybeSingle:async()=>({data:null,error:null})}}} as unknown as Awaited<ReturnType<typeof sessionClient>>;}
+export default async function Fixture({params}:{params:Promise<{screen:string}>}){const {screen}=await params;const detail=["detail","visit-detail","progress","review","history"].includes(screen);const section:StudentSection=screen==="visit-detail"?"visits":screen==="detail"?"overview":screen as StudentSection;const req={...request,status:screen==="progress"?"Resolved" as const:screen==="visit-detail"?"Submitted" as const:request.status};const db=client(screen);return <StudentShell email="student@example.test" activePath={detail?`/requests/${id}`:`/student${screen==="overview"?"":"/"+screen}`}>
+{screen==="overview"?<StudentOverview data={{active:2,waiting:1,upcoming:1,unread:2,requests,attention:[request],visits,updates}}/>:
+screen==="empty"?<><StudentHeading title="My requests"/><StudentEmpty title="No requests yet"><a href="/student/report">Report your first problem</a></StudentEmpty></>:
+screen==="report"?<><StudentHeading title="Let’s take care of it."/><section className={styles.panel}><RequestForm buildings={[{slot:1,name:"Residence A"},{slot:2,name:"Residence B"}]}/></section></>:
+screen==="requests"?<><StudentHeading title="My requests"/><section className={styles.panel}><StudentRequestList rows={requests}/></section></>:
+screen==="visits"?<><StudentHeading title="A time that works for you."/><section className={styles.panel}><StudentVisitsList rows={visits}/></section></>:
+screen==="updates"?<><StudentHeading title="You’re in the loop."/><section className={styles.panel}><StudentUpdatesList rows={updates} allowMarkRead/></section></>:
+screen==="account"?<><StudentHeading title="Your place in MaintSI."/><section className={styles.panel}><h2>Account details</h2><p>student@example.test</p><a href="/student/requests">My requests</a></section></>:
+detail?<><StudentRequestHeader request={req} section={section}/>{screen==="detail"?<section className={styles.panel}><h2>Your report</h2><p>{request.description}</p></section>:screen==="visit-detail"?<RequestVisits client={db} id={id} role="student" status="Submitted" state="assessed" priority="High" danger={false} location="Residence A · Room 214" availability="Monday after 16:00"/>:screen==="progress"?<RequestWork client={db} id={id} role="student" status="Resolved" danger={false} location="Residence A · Room 214" priority="High"/>:screen==="review"?<RequestReview client={db} id={id} role="student" status="Awaiting Student Information" state="assessed"/>:<section className={styles.panel}><h2>Status history</h2></section>}</>:notFound()}
+</StudentShell>}

@@ -1,0 +1,31 @@
+@startuml
+title MaintSI — Context
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+actor Student
+actor "GM staff" as GM
+actor "Authorized reviewer" as Reviewer
+rectangle "MaintSI\nAUI Maintenance Assistant" as MaintSI #F2F5FA
+cloud "AI provider API" as NVIDIA
+cloud "OpenAI-compatible Responses API\noptional alternative configuration" as Alternative
+cloud "Supabase platform\nAuth · PostgreSQL · Private Storage" as Supabase
+cloud "Resend email service\nwhen configured" as Resend
+actor "Hosting scheduler" as Cron
+Student --> MaintSI : Photo, report, location, availability,\nclarification, visit and repair responses
+MaintSI --> Student : Receipt, assessment, status,\nvisit proposal, in-app notices
+GM --> MaintSI : Acknowledgment, review, correction,\nvisit, work and email approvals
+MaintSI --> GM : Priority queues, evidence,\nalerts, audit and operational reports
+Reviewer --> MaintSI : Authorized case queries
+MaintSI --> Reviewer : Building-scoped evidence and history
+MaintSI --> NVIDIA : Report text and private photo bytes
+NVIDIA --> MaintSI : Priority, danger flag,\nexplanation or provider error
+MaintSI --> Alternative : Image and report when alternative selected
+Alternative --> MaintSI : Structured output or provider error
+MaintSI --> Supabase : Authenticate; store records,\naudit, jobs and private evidence
+Supabase --> MaintSI : Verified identities, scoped records,\nclaimed jobs and photo bytes
+MaintSI --> Resend : GM-approved emergency email
+Resend --> MaintSI : Provider acceptance or failure
+Cron --> MaintSI : Authenticated worker GET
+MaintSI --> Cron : Processing result or HTTP failure
+@enduml

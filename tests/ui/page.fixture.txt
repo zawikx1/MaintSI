@@ -1,0 +1,10 @@
+import {RequestForm} from "@/components/request-form";
+
+import {TriageList} from "@/components/triage-list";
+import {WorkspaceNav} from "@/components/workspace-nav";
+import {SiteHeader} from "@/components/site-header";
+import {Card} from "@/components/ui";
+export default async function Check({searchParams}:{searchParams:Promise<{before?:string}>}){
+ const before=(await searchParams).before;
+ return <><SiteHeader signedIn={false}/><p className="bg-amber-50 p-2 text-center text-xs">ISOLATED UI TEST — SYNTHETIC DATA — NO DATABASE</p><div className="workspace"><WorkspaceNav gm evaluator/><main id="main-content" className="workspace-main"><h1 className="text-3xl font-bold">Your maintenance workspace</h1><p className="mt-2 text-muted">Safety first. A clear next step for every request.</p><Card className="mt-5"><h2 className="text-xl font-bold">Report a Problem</h2>{<RequestForm buildings={[{slot:1,name:"Synthetic residence A"},{slot:2,name:"Synthetic residence B"}]}/>}</Card><Card className="mt-5"><h2 className="text-xl font-bold">Maintenance request queue</h2><TriageList gm={false} rows={[{request_id:"00000000-0000-4000-8000-000000000001",student_id:"fixture",student_email:"fixture@example.test",building_name:"Synthetic residence A",room:"201",description_preview:"Reported water near an electrical socket",submitted_at:"2026-11-24T10:00:00Z",priority:null,status:"Awaiting Human Review",possible_danger:true,assessment_state:"failed",acknowledged_at:null,total_count:1}]} /></Card></main></div></>;
+}

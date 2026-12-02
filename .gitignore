@@ -1,0 +1,21 @@
+node_modules/
+.next/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+evaluation-*.json
+
+nvidia-diagnostic.json
+
+provider-diagnostic.json
+
+# Local and generated artifacts
+out/
+.vercel/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+Thumbs.db

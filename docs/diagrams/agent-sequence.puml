@@ -1,0 +1,66 @@
+@startuml
+title MaintSI — Bounded assessment and external-action approval
+skinparam shadowing false
+actor Student
+participant Interface
+participant "MaintSI Orchestrator" as O
+participant "Request/Photo Tools" as Tools
+participant "AI provider" as AI
+database "Supabase Data" as DB
+actor "GM Reviewer" as GM
+participant "Emergency Notification Tool" as Notify
+Student -> Interface : Submit photo, report, location and availability
+Interface -> Interface : Validate mandatory fields
+Interface -> Tools : Store processed photo and submit idempotently
+Tools -> DB : Persist request, audit and trigger-created job
+DB --> Interface : Return request ID and submission time
+Interface --> Student : Display submission receipt
+loop At most 3 claims per job; 600 s default claim deadline
+ O -> DB : Claim queued job or expired 90 s lease
+ DB --> O : Return bounded job and report or no eligible job
+ O -> O : Check independent danger phrases
+ O -> DB : Preserve danger and create alert/outbox when triggered
+ O -> Tools : Retrieve private image
+ Tools --> O : Return photo bytes or error
+ O -> AI : Assess report and image; 20 s timeout
+ AI --> O : Return structured candidate or provider failure
+ O -> O : Validate JSON and preserve any detected danger
+ alt Valid confident classification
+   O -> DB : Store AI output and audit; apply existing release gate
+   DB --> Interface : Return effective priority or provisional review state
+ else Insufficient, invalid or failed assessment
+   O -> DB : Preserve request and route to human review
+   DB --> Interface : Return review state and student-safe status
+ end
+end
+alt Execution cap or claim deadline exhausted
+ O -> DB : Record failure reason and route request to GM
+ DB --> GM : Surface execution-limit diagnostic
+end
+opt Human clarification and reassessment
+ GM -> Interface : Ask clarification; maximum 3 questions per request
+ Interface -> DB : Store question, audit and student notice
+ Interface --> Student : Display clarification request
+ Student -> Interface : Provide answer and optional private photo
+ Interface -> DB : Preserve updated evidence and human-review state
+ GM -> Interface : Request reassessment; maximum 3 per request
+ Interface -> DB : Queue new bounded run and preserve human priority
+end
+alt Priority Emergency or independent danger flag true
+ DB -> Notify : Supply persistent emergency notification job
+ Notify -> DB : Claim lease and inspect contact and delivery draft
+ alt Real email requires human approval
+   Notify -> DB : Save exact payload hash and await approval
+   DB --> GM : Show recipient, sender and message for review
+   GM -> Interface : Approve this exact email with reason
+   Interface -> DB : Record identity and resume the approved send
+   Notify -> DB : Reclaim and verify matching approved hash
+   Notify -> Notify : Send via adapter using stable idempotency key
+   Notify -> DB : Record provider acceptance or failure; no delivery claim
+ else Sandbox
+   Notify -> DB : Record sandbox outcome without sending email
+ end
+else No danger evidence
+ DB --> Interface : Continue ordinary queue or human review
+end
+@enduml

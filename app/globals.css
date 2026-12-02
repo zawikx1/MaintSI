@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #14243e;
+  --color-burgundy: #762d45;
+  --color-line: #e2e5eb;
+  --color-muted: #516075;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body { @apply bg-[#f8f7f4] text-navy antialiased; }
+label { @apply grid gap-1.5 text-sm font-semibold; }
+input, select, textarea {
+  @apply min-h-11 w-full rounded-lg border border-[#cbd3df] bg-white px-3 py-2 text-sm font-normal;
+}
+input[type="file"] { @apply border-0 bg-transparent p-0 pt-1 file:mr-3 file:rounded-md file:bg-white file:px-3 file:py-2 file:font-semibold; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-burgundy; }
+
+/* MaintSI task-focused design system. See docs/DESIGN_SYSTEM.md. */
+:root { --surface: #fff; --canvas: #f7f8fa; --radius: 16px; --shadow-soft: 0 2px 6px #14243e06; }
+body { background: var(--canvas); line-height: 1.55; }
+* { box-sizing: border-box; }
+h1,h2,h3 { text-wrap: balance; }
+p,dd,li { overflow-wrap: anywhere; }
+button,a,input,select,textarea { -webkit-tap-highlight-color: transparent; }
+button,summary { cursor: pointer; }
+input,select,textarea { max-width: 100%; }
+input[type=checkbox] { width: 1.1rem; min-height: 1.1rem; }
+[data-slot=card] { box-shadow: var(--shadow-soft); }
+.workspace { max-width: 1600px; margin: auto; display: grid; grid-template-columns: 224px minmax(0,1fr); }
+.workspace-nav { padding: 24px 14px; border-right: 1px solid #e2e5eb; background: #fff; position: sticky; top: 0; height: calc(100dvh - 74px); overflow-y: auto; }
+.nav-label { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #657084; letter-spacing: .12em; padding: 18px 12px 8px; }
+.nav-links { display: grid; gap: 3px; }
+.nav-links a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; min-height: 44px; }
+.nav-links a:hover { background: #f4f5f8; }
+.nav-links a[aria-current=page] { background: #14243e; color: #fff; }
+.workspace-main { padding: 32px; min-width: 0; }
+.skip-link { position: absolute; top: -100px; left: 12px; z-index: 100; background: #fff; padding: 12px; }
+.skip-link:focus { top: 8px; }
+.task-card { padding: 18px; border: 1px solid #e2e5eb; border-radius: 12px; background: white; min-width: 0; }
+.task-card:hover { border-color: #a6b2c3; }
+.student-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.student-nav a { padding: 10px 16px; min-height: 44px; background: white; border: 1px solid #e2e5eb; border-radius: 30px; font-size: 13px; font-weight: 600; }
+.student-nav a:last-child { background: #14243e; color: white; }
+.status-note { border-left: 3px solid #762d45; padding: 14px 18px; background: #f5edf0; border-radius: 0 10px 10px 0; }
+dialog { max-height: 90dvh; overflow-y: auto; }
+summary { min-height: 44px; padding: 10px 0; font-weight: 600; }
+.timeline { border-left: 2px solid #e2e5eb; padding-left: 20px; }
+@media(max-width:1023px) {
+ .workspace { display: block; }
+ .workspace-nav { position: static; height: auto; padding: 8px 16px; border-right: 0; border-bottom: 1px solid #e2e5eb; }
+ .workspace-nav>div { display: contents; }
+ .workspace-nav .nav-label { display: none; }
+ .nav-links { display: flex; flex-wrap: wrap; gap: 4px; }
+ .workspace-main { padding: 24px 16px; }
+}
+@media(max-width:767px) {
+ table.responsive-table, .responsive-table tbody,.responsive-table tr,.responsive-table td { display: block; width: 100%; min-width: 0 !important; }
+ .responsive-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .responsive-table tr { padding: 12px; margin-bottom: 12px; border: 1px solid #e2e5eb; border-radius: 12px; }
+ .responsive-table td { padding: 6px 0; overflow-wrap: anywhere; }
+ .responsive-table td::before { content: attr(data-label); display: block; font-size: 10px; text-transform: uppercase; color: #516075; font-weight: 700; letter-spacing: .04em; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration: .01ms !important; scroll-behavior: auto !important; } }
