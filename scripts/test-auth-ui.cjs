@@ -1,5 +1,5 @@
 const fs=require('fs');const path=require('path');const {spawn}=require('child_process');
-const {chromium}=(()=>{try{return require('playwright')}catch{if(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES)return require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');throw Error('Optional UI check requires Playwright and an installed Chromium browser.');}})();
+const { chromium } = require('playwright');
 const root=path.resolve(__dirname,'..');
 const port=Number(process.env.MAINTSI_UI_TEST_PORT||3017);
 const base='http://127.0.0.1:'+port;

@@ -1,5 +1,5 @@
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
-const {chromium}=(()=>{try{return require('playwright')}catch{if(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES)return require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');throw Error('Optional browser checks require Playwright with Chromium installed.');}})();
+const { chromium } = require('playwright');
 const root=path.resolve(__dirname,'..'),fixture=path.join(root,'app/student-ui-fixture'),port=Number(process.env.MAINTSI_UI_TEST_PORT||3018),base='http://127.0.0.1:'+port;
 if(fs.existsSync(fixture))throw Error('Fixture exists');fs.mkdirSync(path.join(fixture,'[screen]'),{recursive:true});fs.copyFileSync(path.join(root,'tests/ui/student-page.fixture.txt'),path.join(fixture,'[screen]/page.tsx'));
 const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{cwd:root,stdio:['ignore','pipe','pipe']});let log='';server.stdout.on('data',d=>log+=d);server.stderr.on('data',d=>log+=d);

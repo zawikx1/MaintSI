@@ -1,4 +1,4 @@
-const {chromium}=(()=>{try{return require('playwright')}catch{return require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright')}})();
+const { chromium } = require('playwright');
 const fs=require('fs');const path=require('path');
 const root=path.resolve(__dirname,'..'),fixtureDir=path.join(root,'app/ui-check');
 if(fs.existsSync(fixtureDir))throw Error('Refusing to overwrite an existing ui-check route');
