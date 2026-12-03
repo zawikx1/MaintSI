@@ -6,6 +6,14 @@ The project addresses a practical problem: maintenance requests differ in urgenc
 
 **Project status:** Functional development prototype for controlled staging and evaluation. Automatic AI operation and live emergency notification delivery require separate approval. This repository does not establish that the university has approved or deployed the system.
 
+## Team members
+
+- Zakaria Laazazi
+- Mohamed Ayman Nachit
+- Nizar Essaoudi
+- Jalaleddine Ait El Haj
+- Siham Hfiyed
+
 ## Contents
 
 - [Features and users](#features-and-users)
@@ -91,7 +99,7 @@ The AI component is a bounded workflow, not an autonomous agent with access to a
 - Git for cloning and version control.
 - A Resend account and approved sender only if authorized real email delivery is required.
 
-Clone this repository (replace the example owner with the actual GitHub owner):
+Clone this repository and install its dependencies:
 
 ```bash
 git clone https://github.com/zawikx1/MaintSI.git
