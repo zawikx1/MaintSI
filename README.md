@@ -94,8 +94,8 @@ The AI component is a bounded workflow, not an autonomous agent with access to a
 Clone this repository (replace the example owner with the actual GitHub owner):
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/MAINTSI.git
-cd MAINTSI
+git clone https://github.com/zawikx1/MaintSI.git
+cd MaintSI
 npm ci
 ```
 
